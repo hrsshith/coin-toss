@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b14" />
+  <meta name="description" content="A premium, luxurious coin toss experience — by Harshith Raghavendra." />
+  <title>Aurum • Premium Coin Toss</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <!-- Google AdSense: replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+</head>
+<body class="theme-dark">
+
+  <!-- Intro / Loading Screen -->
+  <div id="intro" class="intro">
+    <div class="intro-inner">
+      <div class="intro-logo">
+        <div class="intro-coin"></div>
+      </div>
+      <h1 class="intro-title">Aurum</h1>
+      <p class="intro-sub">A premium coin toss experience</p>
+      <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Animated gradient background -->
+  <div class="bg-aurora">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- Floating particles -->
+  <canvas id="particles" class="particles"></canvas>
+
+  <!-- Top Bar -->
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-name">Aurum</div>
+        <div class="brand-tag">Coin Toss · Premium</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="flip">Flip</button>
+      <button class="tab" data-tab="stats">Stats</button>
+      <button class="tab" data-tab="history">History</button>
+      <button class="tab" data-tab="achievements">Awards</button>
+      <button class="tab" data-tab="modes">Modes</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+    <div class="top-right">
+      <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <div class="designer">
+        <span class="designer-label">Designer</span>
+        <span class="designer-dot">•</span>
+        <span class="designer-name">Harshith Raghavendra</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <!-- FLIP TAB -->
+    <section class="panel active" data-panel="flip">
+      <div class="flip-grid">
+        <aside class="card glass stat-mini">
+          <div class="mini-title">Current Streak</div>
+          <div class="mini-value" id="miniStreak">0</div>
+          <div class="mini-sub">Longest <span id="miniLongest">0</span></div>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Coin Speed</div>
+          <div class="speed-row">
+            <input type="range" id="speedRange" min="0.4" max="2" step="0.05" value="1" />
+            <div class="speed-val" id="speedVal">1.00×</div>
+          </div>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Daily Reward</div>
+          <div class="daily" id="dailyReward">
+            <div class="daily-flame">🔥</div>
+            <div>
+              <div class="daily-count"><span id="dailyStreak">0</span> day streak</div>
+              <button id="claimBtn" class="btn-ghost">Claim today</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage">
+          <div class="coin-wrap">
+            <div class="coin-shadow"></div>
+            <div id="coin" class="coin" data-skin="gold">
+              <div class="face heads">
+                <div class="face-inner"><span class="face-symbol">★</span><span class="face-label">HEADS</span></div>
+              </div>
+              <div class="face tails">
+                <div class="face-inner"><span class="face-symbol">✦</span><span class="face-label">TAILS</span></div>
+              </div>
+              <div class="edge"></div>
+            </div>
+          </div>
+
+          <div class="result-card glass" id="resultCard">
+            <div class="result-label">Last result</div>
+            <div class="result-value" id="resultValue">—</div>
+          </div>
+
+          <div class="actions">
+            <button id="flipBtn" class="btn-primary">
+              <span>Flip Coin</span>
+              <kbd>Space</kbd>
+            </button>
+            <button id="luckyBtn" class="btn-secondary">Lucky Coin</button>
+            <button id="shareBtn" class="btn-ghost">Share</button>
+          </div>
+
+          <div class="decision-bar glass">
+            <label>Decision mode</label>
+            <select id="decisionMode">
+              <option value="off">Off (Heads / Tails)</option>
+              <option value="yesno">Yes / No</option>
+              <option value="gogo">Go / Don't Go</option>
+              <option value="ar">Accept / Reject</option>
+              <option value="tf">True / False</option>
+              <option value="bs">Buy / Skip</option>
+              <option value="sr">Study / Relax</option>
+              <option value="custom">Custom…</option>
+            </select>
+            <input type="text" id="customA" placeholder="Option A" hidden />
+            <input type="text" id="customB" placeholder="Option B" hidden />
+          </div>
+        </div>
+
+        <aside class="card glass coin-collection">
+          <div class="mini-title">Coin Collection</div>
+          <div class="coin-grid" id="coinGrid"></div>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Upload Custom</div>
+          <label class="upload">
+            <input type="file" id="customCoin" accept="image/*" />
+            <span>Choose image…</span>
+          </label>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STATS TAB -->
+    <section class="panel" data-panel="stats">
+      <div class="stats-grid">
+        <div class="card glass stat"><div class="stat-label">Total Flips</div><div class="stat-num" data-stat="total">0</div></div>
+        <div class="card glass stat"><div class="stat-label">Heads</div><div class="stat-num" data-stat="heads">0</div><div class="stat-sub"><span data-stat="headsPct">0</span>%</div></div>
+        <div class="card glass stat"><div class="stat-label">Tails</div><div class="stat-num" data-stat="tails">0</div><div class="stat-sub"><span data-stat="tailsPct">0</span>%</div></div>
+        <div class="card glass stat"><div class="stat-label">Current Streak</div><div class="stat-num" data-stat="streak">0</div></div>
+        <div class="card glass stat"><div class="stat-label">Longest Streak</div><div class="stat-num" data-stat="longest">0</div></div>
+        <div class="card glass stat"><div class="stat-label">Longest Heads</div><div class="stat-num" data-stat="longestH">0</div></div>
+        <div class="card glass stat"><div class="stat-label">Longest Tails</div><div class="stat-num" data-stat="longestT">0</div></div>
+        <div class="card glass stat"><div class="stat-label">Today</div><div class="stat-num" data-stat="daily">0</div></div>
+        <div class="card glass stat"><div class="stat-label">This Week</div><div class="stat-num" data-stat="weekly">0</div></div>
+        <div class="card glass stat"><div class="stat-label">This Month</div><div class="stat-num" data-stat="monthly">0</div></div>
+        <div class="card glass stat"><div class="stat-label">Average / day</div><div class="stat-num" data-stat="avg">0</div></div>
+      </div>
+      <div class="card glass chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="mini-title">Win Ratio</div>
+            <div class="chart-sub">Heads vs Tails across all flips</div>
+          </div>
+          <div class="legend">
+            <span class="dot dot-h"></span> Heads
+            <span class="dot dot-t"></span> Tails
+          </div>
+        </div>
+        <div class="ratio-bar">
+          <div class="ratio-h" id="ratioH"></div>
+          <div class="ratio-t" id="ratioT"></div>
+        </div>
+        <canvas id="trendChart" class="trend"></canvas>
+      </div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section class="panel" data-panel="history">
+      <div class="history-toolbar card glass">
+        <input type="search" id="histSearch" placeholder="Search history…" />
+        <div class="seg">
+          <button class="seg-btn active" data-filter="all">All</button>
+          <button class="seg-btn" data-filter="heads">Heads</button>
+          <button class="seg-btn" data-filter="tails">Tails</button>
+        </div>
+        <select id="histSort">
+          <option value="new">Newest</option>
+          <option value="old">Oldest</option>
+        </select>
+        <button id="exportHist" class="btn-ghost">Export</button>
+        <button id="clearHist" class="btn-danger">Clear</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <!-- ACHIEVEMENTS TAB -->
+    <section class="panel" data-panel="achievements">
+      <div class="ach-grid" id="achGrid"></div>
+    </section>
+
+    <!-- MODES TAB -->
+    <section class="panel" data-panel="modes">
+      <div class="modes-grid">
+        <div class="card glass mode" data-mode="bo3"><div class="mode-title">Best of 3</div><div class="mode-sub">First to 2 wins</div></div>
+        <div class="card glass mode" data-mode="bo5"><div class="mode-title">Best of 5</div><div class="mode-sub">First to 3 wins</div></div>
+        <div class="card glass mode" data-mode="bo7"><div class="mode-title">Best of 7</div><div class="mode-sub">First to 4 wins</div></div>
+        <div class="card glass mode" data-mode="tournament"><div class="mode-title">Tournament</div><div class="mode-sub">Bracket of 8</div></div>
+        <div class="card glass mode" data-mode="speed"><div class="mode-title">Speed</div><div class="mode-sub">As many as you can in 30s</div></div>
+        <div class="card glass mode" data-mode="infinite"><div class="mode-title">Infinite</div><div class="mode-sub">Flip forever</div></div>
+        <div class="card glass mode" data-mode="survival"><div class="mode-title">Survival</div><div class="mode-sub">Pick a side, one wrong = end</div></div>
+        <div class="card glass mode" data-mode="mp"><div class="mode-title">Multiplayer</div><div class="mode-sub">Pass-and-play, 2 players</div></div>
+      </div>
+      <div id="modePanel" class="card glass mode-panel hidden">
+        <div class="mode-panel-header">
+          <div class="mode-panel-title" id="modeTitle">—</div>
+          <button class="btn-ghost" id="modeExit">Exit mode</button>
+        </div>
+        <div class="mode-panel-body" id="modeBody"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section class="panel" data-panel="settings">
+      <div class="settings-grid">
+        <div class="card glass">
+          <div class="mini-title">Theme</div>
+          <div class="seg">
+            <button class="seg-btn" data-theme="theme-light">Light</button>
+            <button class="seg-btn active" data-theme="theme-dark">Dark</button>
+            <button class="seg-btn" data-theme="theme-midnight">Midnight</button>
+          </div>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Accent</div>
+          <div class="accents">
+            <button class="swatch" style="--c:#d4af37" data-accent="#d4af37"></button>
+            <button class="swatch" style="--c:#7c5cff" data-accent="#7c5cff"></button>
+            <button class="swatch" style="--c:#00d4ff" data-accent="#00d4ff"></button>
+            <button class="swatch" style="--c:#ff5e87" data-accent="#ff5e87"></button>
+            <button class="swatch" style="--c:#3ddc84" data-accent="#3ddc84"></button>
+            <button class="swatch" style="--c:#ff8a3d" data-accent="#ff8a3d"></button>
+          </div>
+        </div>
+        <div class="card glass">
+          <div class="mini-title">Background</div>
+          <div class="seg">
+            <button class="seg-btn active" data-bg="aurora">Aurora</button>
+            <button class="seg-btn" data-bg="mesh">Mesh</button>
+            <button class="seg-btn" data-bg="noir">Noir</button>
+          </div>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Card style</div>
+          <div class="seg">
+            <button class="seg-btn active" data-card="glass">Glass</button>
+            <button class="seg-btn" data-card="solid">Solid</button>
+            <button class="seg-btn" data-card="outline">Outline</button>
+          </div>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Font</div>
+          <div class="seg">
+            <button class="seg-btn active" data-font="inter">Inter</button>
+            <button class="seg-btn" data-font="grotesk">Grotesk</button>
+            <button class="seg-btn" data-font="serif">Serif</button>
+          </div>
+        </div>
+        <div class="card glass">
+          <div class="mini-title">Sound</div>
+          <label class="switch"><input type="checkbox" id="soundToggle" checked /><span></span></label>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Vibration</div>
+          <label class="switch"><input type="checkbox" id="vibrateToggle" checked /><span></span></label>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Confetti & Particles</div>
+          <label class="switch"><input type="checkbox" id="fxToggle" checked /><span></span></label>
+        </div>
+        <div class="card glass">
+          <div class="mini-title">Install</div>
+          <button id="installBtn" class="btn-secondary">Install App</button>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Reset</div>
+          <button id="resetBtn" class="btn-danger">Reset all data</button>
+          <div class="mini-divider"></div>
+          <div class="mini-title">Shortcuts</div>
+          <ul class="kbd-list">
+            <li><kbd>Space</kbd> Flip</li>
+            <li><kbd>L</kbd> Lucky coin</li>
+            <li><kbd>T</kbd> Toggle theme</li>
+            <li><kbd>1-6</kbd> Switch tabs</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast / achievement popup container -->
+  <div id="toasts" class="toasts"></div>
+  <canvas id="confetti" class="confetti"></canvas>
+
+  <script src="./script.js" defer></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(()=>{});
+      });
+    }
+  </script>
+
+  <!-- AdSense banner (web only). Replace data-ad-client + data-ad-slot with your IDs. -->
+  <div class="ad-container" aria-label="Advertisement">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="1234567890"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+</body>
+</html>
